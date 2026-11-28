@@ -10,12 +10,11 @@ Qty,Refs,Value,Footprint,Part,Notes
 1,J8,1x04 header,PinHeader_1x04_P2.54mm_Vertical,Adafruit QMC5883P #6388,VIN GND SCL SDA. Module header is 5-pin; use jumpers. Address 0x2C.
 1,J2,1x06 socket,PinSocket_1x06_P2.54mm_Vertical,BME280 module,VIN GND SCL SDA CSB SDO. CSB high and SDO low selects 0x76.
 1,J3,1x08 socket,PinSocket_1x08_P2.54mm_Vertical,GY-521 MPU-6050,AD0 low selects 0x68. XDA and XCL open.
-1,J4,1x04 socket,PinSocket_1x04_P2.54mm_Vertical,GT-U7,VCC GND TX RX. Power from 3.3 V.
+1,J4,1x04 socket,PinSocket_1x04_P2.54mm_Vertical,GT-U7,VCC GND TX RX. 3.3 V. Confirm the module sends NMEA at 3.3 V before flight.
 1,D1,1N5817,D_DO-41_SOD81_P10.16mm_Horizontal,,Series Schottky. Band (cathode) toward the regulator.
 1,D2,LED 3 mm,LED_D3.0mm,,Status LED. Flat side / cathode to GND. On when GPIO4 is high.
-4,C1 C2 C3 C4,10 uF,CP_Radial_D5.0mm_P2.50mm,,Radial electrolytic. 5 mm body, 2.5 mm pitch, 16 V or higher. Long lead is +.
+4,C1 C2 C3 C4,10 uF,CP_Radial_D5.0mm_P2.50mm,,Radial electrolytic. 5 mm body, 2.5 mm pitch, 16 V or higher. Long lead is +. C1 input, C2 output, C4 by the ESP32, C3 by the radio.
 2,R1 R2,4.7 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,I2C pull-ups to 3.3 V. 1/4 W.
 1,R3,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,LED series resistor. 1/4 W.
-1,R4,47 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,Battery divider top. 1/4 W.
-1,R5,100 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,Battery divider bottom. 1/4 W.
+2,R4 R5,100 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,Battery divider. Equal resistors, scale 2.00. 1/4 W.
 4,H1 H2 H3 H4,M3,MountingHole_3.2mm_M3,,3.2 mm holes. Not connected to GND.

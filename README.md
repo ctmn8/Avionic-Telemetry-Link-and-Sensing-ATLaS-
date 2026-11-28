@@ -4,7 +4,7 @@ Avionic Telemetry Link and Sensing. A through-hole flight computer for a NAR L1 
 
 Revision 1.1 is the current board. Revision 1.0 is the previous commit (`v1 (document transfer)`). Screenshots of that revision are in `images/v1.0/`.
 
-The board is 40.0 mm wide and 200.0 mm long, 1.6 mm thick, two layers. The width still fits a 98 mm (4 inch) airframe electronics bay. The length does not fit a 6 inch coupler. An 8 inch (203 mm) coupler is only 3 mm longer than the board, so measure the coupler before you order. Four M3 holes are inset from the corners.
+The board is 40.0 mm wide and 150.0 mm long, 1.6 mm thick, two layers. Four M3 holes (3.2 mm drill) are centered at (4.5, 4.5), (35.5, 4.5), (4.5, 145.5), and (35.5, 145.5) mm, measured from the battery-end corner. See "Bay length" below before ordering.
 
 ## What changed in 1.1
 
@@ -18,7 +18,8 @@ The board is 40.0 mm wide and 200.0 mm long, 1.6 mm thick, two layers. The width
 - GPS is a 4-pin header (the old footprint was a 1x6). It runs from 3.3 V on UART2.
 - A 4-pin header was added for the Adafruit QMC5883P #6388, at the opposite end of the board from the regulator and the battery.
 - The BME280 and MPU-6050 headers, and the 4.7 k I2C pull-ups, are unchanged in function.
-- A battery divider feeds GPIO35 from the armed battery, before the Schottky. A GPIO4 LED shows status. Both are optional to populate.
+- A battery divider feeds GPIO35 from the armed battery, before the Schottky. Both resistors are 100 k, so the scale is 2.00 and a full 4.2 V cell is 2.10 V at the pin. A GPIO4 LED shows status. Both are optional to populate.
+- The outline was shortened from 200 mm to 150 mm so it fits an 8 inch electronics-bay coupler with room for the bulkheads.
 
 ## Power
 
@@ -33,13 +34,19 @@ Silk on the board says `USB OR BATTERY, NOT BOTH`. Programming: arm switch open,
 
 The Schottky drops about 0.3–0.45 V. The S7V8F3 needs at least 2.7 V at VIN, so keep the pack above about 3.1–3.2 V under load. That is fine for a short L1 flight. It is not a full-discharge cutoff.
 
-C1 is 10 µF on the regulator input. C2 is 10 µF on the regulator output. C3 is near the radio and SD card. C4 is near the ESP32. The striped side of each electrolytic is negative. The long lead is positive, and that lead is the square pad.
+C1 is 10 µF on the regulator input. C2 is 10 µF on the regulator output. C4 is beside the ESP32 USB end. C3 is beside the RFM95W VIN pin, above the ESP32 antenna end. The Adafruit radio breakout also has its own input capacitor. The striped side of each electrolytic is negative. The long lead is positive, and that lead is the square pad.
+
+The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([Pololu #2122](https://www.pololu.com/product/2122)). A 3.7 V cell minus the Schottky is about 3.3 V at the regulator, so it is right on the buck/boost line. Rough peaks, not all at once: ESP32 Wi-Fi transmit about 240 mA (Espressif ESP32 datasheet), RFM95W at +20 dBm about 120 mA (HopeRF RFM95W datasheet; Adafruit says to budget 150 mA), GT-U7 about 30–50 mA, microSD write about 50–100 mA. Added together that is near 500 mA, which is the low end of the regulator's rating. A short L1 flight that is not transmitting, writing, and acquiring a GPS fix at the same instant is inside the rating. Do not add another radio.
 
 ## ESP32 sockets
 
 Looking at the board with the antenna end up, the left socket is JEL and the right socket is JER. This is the common 30-pin clone pinout (VIN at the bottom of the left header, 3V3 at the bottom of the right header, GND on both headers one pin above that). It is not the Random Nerd Tutorials drawing, which puts 3V3 and VIN at the antenna end.
 
-One listing claims the two rows are 0.9 in (22.86 mm) apart. This board is 25.4 mm, which matches boards measured at 1.00 in. Measure your DevKit before you solder the sockets. A 22.86 mm pair of sockets will not fit a 25.4 mm module, and the reverse is also true.
+DevKit boards are sold with the two rows 25.4 mm (1.00 in) apart and with the rows 22.86 mm (0.9 in) apart. This board is 25.4 mm, which is the spacing measured on the common ESP-WROOM-32 DOIT-style board. Both spacings cannot be drilled on a 40 mm board: the extra pair of holes would land on the sockets that are already there. The silk between the sockets says `25.4mm ROWS` and `NOT 22.86`. Measure your DevKit before you solder the sockets. A 22.86 mm module will not fit, and a 25.4 mm module will not fit a 22.86 mm pair.
+
+GPIO34 and GPIO35 are input-only. They have no internal pull-up and no pull-down (Espressif ESP32 datasheet, pins GPIO34–GPIO39). Card detect on GPIO34 and the battery reading on GPIO35 are both inputs, which is what those pins can do. Do not call `pinMode(34, INPUT_PULLUP)`. The microSD breakout already pulls DET up.
+
+GPIO0, GPIO2, GPIO5, GPIO12, and GPIO15 are the strapping pins. All five are open on this board. GPIO12 (MTDI) has an internal pull-down and must not be pulled high at boot, or the module selects 1.8 V flash and does not start (Espressif, strapping pins). Nothing on this board pulls it high. GPIO6 through GPIO11 are inside the module and are not on the headers.
 
 Do not connect the pin next to VIN (left pin 13). On some boards that pin is GPIO13 and on others it is ground. Ground is left pin 14 and right pin 14 only. If the pin next to VIN or the pin next to 3V3 is not labeled GND, stop and do not solder.
 
@@ -61,31 +68,35 @@ Do not connect the pin next to VIN (left pin 13). On some boards that pin is GPI
 | 14 | GND | GND | 14 | GND | GND |
 | 15 | VIN | open | 15 | 3V3 | +3.3 V |
 
-GPIO0, GPIO2, GPIO5, GPIO12, and GPIO15 are left open. Those pins strap the boot mode or glitch at reset. GPIO6 through GPIO11 are inside the module.
-
 ## Other headers
 
-LoRa J5, left to right, antenna end of the board: VIN (+3.3 V), GND, EN (+3.3 V), G0, SCK, MISO, MOSI, CS, RST. J5B is DIO1–DIO5 and is not connected. RST is active high on this breakout: the radio stays in reset until GPIO26 drives it low. GPIO26 is high-impedance at boot, and the breakout pulls RST up, so the radio stays in reset until the sketch starts.
+LoRa J5, from the ESP32 toward the top of the board: VIN (+3.3 V), GND, EN (+3.3 V), G0, SCK, MISO, MOSI, CS, RST. That is the Adafruit #3072 header order (their Eagle board JP3, and the learn-guide pinout). J5B is DIO1–DIO5 and is not connected. Rows are 25.4 mm apart. CS is GPIO27, G0/DIO0 is GPIO25, SPI is GPIO18 (SCK), GPIO19 (MISO), GPIO23 (MOSI). GPIO26 is wired to the RST pad.
 
-microSD J6, pin 1 at the bottom of that header: 3V, GND, CLK, SO (MISO), SI (MOSI), CS, D1, DAT2, DET. D1 and DAT2 are open. DET is low when no card is installed and high (the breakout pulls it up) when a card is in. Power this header from 3.3 V only. 5 V or the raw LiPo will destroy the card.
+RST is active low. The HopeRF RFM95/96/97/98W datasheet (section 7.2) calls the pin NRESET: leave it floating during power-on reset, and for a manual reset pull it low for 100 µs, release it, and wait 5 ms. The breakout pulls RST up, so with GPIO26 high-impedance at boot the radio is running, not held in reset. Adafruit's learn-guide pinout sentence says the opposite ("pulled high by default which is reset; pull low to turn on"). Their own RFM9x example does what the datasheet says: drive RST high to run, and pulse it low to reset. Follow the datasheet and the example, not that one sentence.
 
-GPS J4: VCC (+3.3 V), GND, TX, RX. TX on the module is an output and goes to ESP32 GPIO16. RX on the module goes to GPIO17. Some GT-U7 boards are 5-pin and have a PPS pin; this header is the 4-pin order. Some clones want 3.6 V minimum. 3.3 V cannot overvoltage the GPS. If a board never gets a fix on 3.3 V, it is that variant. Do not feed the LiPo into VCC.
+microSD J6, pin 1 toward the battery: 3V, GND, CLK, SO (MISO), SI (MOSI), CS, D1, DAT2, DET. That is the Adafruit #4682 header (their Eagle board and the learn-guide pinout). D1 and DAT2 are open. CS is GPIO33. DET is GPIO34. With no card, the breakout shorts DET to ground. With a card in, the breakout's 4.7 k pull-up takes DET high. GPIO34 cannot pull itself up, and this board does not add a second resistor. Power this header from 3.3 V only. 5 V or the raw LiPo will destroy the card.
 
-Magnetometer J8: +3.3 V, GND, SCL, SDA. The QMC5883P default address is 0x2C. Its own header is 5 pins, so use jumpers. LoRa transmit can disturb the heading; the sensor can sit a few centimeters off the board.
+GPS J4: VCC (+3.3 V), GND, TX, RX. This is the 4-pin GT-U7 header, not a 5-pin NEO-6M header (those add PPS). TX on the module is an output and goes to ESP32 GPIO16 (RX2). RX on the module is an input and comes from GPIO17 (TX2). The wires cross on purpose.
 
-BME280 J2: +3.3 V, GND, SCL, SDA, CSB (+3.3 V), SDO (GND). That selects I2C address 0x76.
+The u-blox NEO-6M chip itself is 2.7–3.6 V. Many GT-U7 boards put a small LDO in front of it. A low-dropout part (about 0.2 V) fed from 3.3 V still leaves the chip inside its range. An AMS1117-style LDO drops about a volt and will not run from 3.3 V. MakerFocus and Goouuu print 3.6–5 V on the module. This board has no 5 V rail, so VCC is 3.3 V. That cannot overvoltage the chip. If the module never sends NMEA on 3.3 V, it is the high-dropout variant: use a different module. Do not feed the LiPo into VCC. A clone with no LDO would see 4.2 V, which is above the NEO-6M maximum.
 
-MPU-6050 J3: +3.3 V, GND, SCL, SDA, XDA (open), XCL (open), AD0 (GND), INT. Address 0x68.
+Magnetometer J8: +3.3 V, GND, SCL, SDA. That is the Adafruit STEMMA wire order (red, black, yellow, blue) for product 6388. The breakout's own holes are VIN, 3Vo, GND, SCL, SDA, so use jumpers. Do not put 3.3 V on the 3Vo pin; that pin is an output. Address 0x2C. The breakout has 10 k pull-ups of its own, in parallel with the 4.7 k on this board, which is fine. LoRa transmit can disturb the heading; the sensor can sit a few centimeters off the board.
+
+I2C pull-ups are R1 (SCL, GPIO22) and R2 (SDA, GPIO21), both 4.7 k to 3.3 V.
+
+BME280 J2: +3.3 V, GND, SCL, SDA, CSB (+3.3 V), SDO (GND). That is the usual 6-pin GY-BME280 order and selects I2C address 0x76. A 4-pin module has CSB and SDO strapped on the module; leave those two socket pins empty. The Adafruit BME280 is a different, 7-pin header. Read the silkscreen.
+
+MPU-6050 J3: +3.3 V, GND, SCL, SDA, XDA (open), XCL (open), AD0 (GND), INT. That is the usual GY-521 order. AD0 low selects 0x68. Some clones print the pins in a different order. Read the silkscreen.
 
 ## Battery reading and LED
 
-The divider is 47 k from the armed battery to GPIO35, and 100 k from GPIO35 to ground. It is before the Schottky, so the reading is the cell voltage and it falls to about 0 V when disarmed.
+The divider is 100 k from the armed battery to GPIO35, and 100 k from GPIO35 to ground. It is before the Schottky, so the reading is the cell voltage and it falls to about 0 V when disarmed.
 
 ```
-Vbat = ADC voltage * 1.47
+Vbat = ADC voltage * 2.00
 ```
 
-At 4.2 V the ADC node is about 2.86 V. At 3.0 V it is about 2.04 V. Use 11 dB attenuation (`ADC_ATTEN_DB_12`). GPIO4 drives the LED high through 470 ohm.
+At 4.2 V the ADC node is 2.10 V. At 3.0 V it is 1.50 V. Both are inside the 150–2450 mV window that ESP-IDF quotes for 11 dB attenuation (`ADC_ATTEN_DB_11` / `ADC_ATTEN_DB_12`). The earlier 47 k / 100 k pair put a full cell at 2.86 V, which is under the 3.3 V pin limit but above that accurate window, so the top of the charge would read low. GPIO35 is ADC1 channel 7. ADC1 keeps working while Wi-Fi is on. ADC2 does not. GPIO4 drives the LED high through 470 ohm.
 
 ## Firmware
 
@@ -115,7 +126,15 @@ No sketch is in this repo. For Arduino-ESP32, pass the UART2 pins. Core 3.x defa
 Serial2.begin(9600, SERIAL_8N1, PIN_GPS_RX, PIN_GPS_TX);
 ```
 
-Drive `PIN_LORA_RST` low before you talk to the RFM95W. Leave it high and the radio stays in reset.
+Reset the RFM95W by pulsing `PIN_LORA_RST` low for at least 100 µs, then drive it high (or switch the pin back to an input) and wait 5 ms before the first SPI transfer. Leaving the pin low holds the radio in reset. High, or released, is the running state.
+
+## Bay length
+
+LOC's EB-214 is not a 4 inch bay. The LOC electronics-bay page lists "Electronics Bay 2.14" (54 mm)" as a light bay that uses a 5.5 inch coupler, and "Electronics Bay 3.90" (98 mm)" as the 4 inch bay, 8 inches long. The matching coupler page lists the 3.90 inch (98 mm) coupler as 8 inches long. 5.5 inches is 140 mm, and the bulkheads eat both ends, so this 150 mm board does not fit an EB-214. It is also 40 mm wide, which is the wrong width for a 54 mm tube. The board is sized for the 98 mm bay.
+
+An 8 inch coupler is 203 mm outside. The Apogee 98 mm e-bay (kit 10560) glues a stop ring 1/4 inch (6.4 mm) in from each end of an AC-98 coupler, and the bulkheads sit against those rings, so the clear sled length is about 7.5 inches (190 mm). The eye bolts are on the outside of the bulkheads. A 200 mm board would have filled that coupler with nothing left for the bulkheads. 150 mm leaves about 40 mm. The Zephyr kit itself (04997) is motor ejection and has no avionics bay; its AC-98 coupler is the same 4 inch by 8 inch tube, and the dual-deploy conversion uses that e-bay.
+
+LOC does not publish the center-to-center distance of the all-thread. The 4 inch bays run 1/4 inch rod the length of the bay. Measure the gap between the rods on the bay you actually have. The board is 40 mm wide so it can sit between them in a 98 mm tube. The hole pattern above is what the sled has to match.
 
 ## Fabrication
 
@@ -126,7 +145,7 @@ Drive `PIN_LORA_RST` low before you talk to the RFM95W. Leave it high and the ra
 These were checked against the vendor drawings and product pages, not against the physical parts in hand.
 
 - ESP32 pin order is the common 30-pin clone. Read the silkscreen on your DORHEA board. If GND is not the pin next to VIN and the pin next to 3V3, the sockets do not match this board.
-- Measure the distance between the two header rows. This board is 25.4 mm.
+- Measure the distance between the two header rows. This board is 25.4 mm. A 0.9 inch (22.86 mm) DevKit will not fit, and there is no second set of holes for it.
 - JST pin 1 is positive by the Adafruit and SparkFun convention. Beep the red wire to the + pad before you connect a battery.
 - Pololu pin order SHDN, VIN, GND, VOUT is from the product text and the isometric drawing, not from a dimensioned pin-name figure. Match the labels on the bottom of the module. Backwards, the regulator is destroyed.
 - Some GT-U7 boards specify 3.6 V minimum. This board feeds them 3.3 V on purpose. Do not "fix" a no-fix board by wiring VCC to the LiPo.
