@@ -1,0 +1,21 @@
+Qty,Refs,Value,Footprint,Part,Notes
+1,U1,S7V8F3,ATLaS:S7V8F3,Pololu #2122,3.3 V buck-boost. Direct-solder the included header. Pin order SHDN VIN GND VOUT. Tie SHDN to VIN.
+1,,ESP32-WROOM-32 DevKit,two 1x15 sockets,DORHEA 30-pin USB-C,Not a board part. Solder its male headers and plug into JEL and JER. Rows 25.4 mm. Confirm silkscreen before soldering.
+2,JEL JER,1x15 socket,PinSocket_1x15_P2.54mm_Vertical,,Female. 25.4 mm between the two rows.
+1,J5,1x09 socket,PinSocket_1x09_P2.54mm_Vertical,Adafruit RFM95W #3072,915 MHz U.FL. VIN GND EN G0 SCK MISO MOSI CS RST.
+1,J5B,1x05 socket,PinSocket_1x05_P2.54mm_Vertical,Adafruit RFM95W #3072,DIO1-DIO5. Leave open. 25.4 mm from J5.
+1,J6,1x09 socket,PinSocket_1x09_P2.54mm_Vertical,Adafruit microSD #4682,3V GND CLK SO SI CS D1 DAT2 DET. 3.3 V only.
+1,J1,JST PH 2-pin,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,S2B-PH-K-S,Pin 1 is +. Continuity-check the red wire before first power.
+1,J7,1x02 header,PinHeader_1x02_P2.54mm_Vertical,,Arm switch. Close to power the radio and sensors.
+1,J8,1x04 header,PinHeader_1x04_P2.54mm_Vertical,Adafruit QMC5883P #6388,VIN GND SCL SDA. Module header is 5-pin; use jumpers. Address 0x2C.
+1,J2,1x06 socket,PinSocket_1x06_P2.54mm_Vertical,BME280 module,VIN GND SCL SDA CSB SDO. CSB high and SDO low selects 0x76.
+1,J3,1x08 socket,PinSocket_1x08_P2.54mm_Vertical,GY-521 MPU-6050,AD0 low selects 0x68. XDA and XCL open.
+1,J4,1x04 socket,PinSocket_1x04_P2.54mm_Vertical,GT-U7,VCC GND TX RX. Power from 3.3 V.
+1,D1,1N5817,D_DO-41_SOD81_P10.16mm_Horizontal,,Series Schottky. Band (cathode) toward the regulator.
+1,D2,LED 3 mm,LED_D3.0mm,,Status LED. Flat side / cathode to GND. On when GPIO4 is high.
+4,C1 C2 C3 C4,10 uF,CP_Radial_D5.0mm_P2.50mm,,Radial electrolytic. 5 mm body, 2.5 mm pitch, 16 V or higher. Long lead is +.
+2,R1 R2,4.7 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,I2C pull-ups to 3.3 V. 1/4 W.
+1,R3,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,LED series resistor. 1/4 W.
+1,R4,47 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,Battery divider top. 1/4 W.
+1,R5,100 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,Battery divider bottom. 1/4 W.
+4,H1 H2 H3 H4,M3,MountingHole_3.2mm_M3,,3.2 mm holes. Not connected to GND.
