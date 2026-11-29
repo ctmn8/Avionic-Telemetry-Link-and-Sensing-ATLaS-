@@ -10,7 +10,7 @@ Qty,Refs,Value,Footprint,Part,Notes
 1,J8,1x04 header,PinHeader_1x04_P2.54mm_Vertical,Adafruit QMC5883P #6388,Off-board module. Header is +3.3 GND SCL SDA. Module holes are VIN 3Vo GND SCL SDA; use jumpers. Do not feed 3Vo. Address 0x2C. Silk J8 QMC.
 1,J2,1x06 socket,PinSocket_1x06_P2.54mm_Vertical,BME280 module,VIN GND SCL SDA CSB SDO. CSB high and SDO low selects 0x76.
 1,J3,1x08 socket,PinSocket_1x08_P2.54mm_Vertical,GY-521 MPU-6050,AD0 low selects 0x68. XDA and XCL open.
-1,J4,1x05 socket,PinSocket_1x05_P2.54mm_Vertical,GT-U7,PPS TXD RXD GND VCC. PPS is not connected. TXD to GPIO16, RXD from GPIO17, VCC is 3.3 V. Confirm NMEA at 3.3 V before flight.
+1,J4,1x05 socket,PinSocket_1x05_P2.54mm_Vertical,GT-U7,"PPS TXD RXD GND VCC. PPS is open. TXD to GPIO16, RXD from GPIO17. VCC is VBAT_ARMED (after the arm header, before D1), 3.6-5 V into the module LDO."
 1,D1,1N5817,D_DO-41_SOD81_P10.16mm_Horizontal,,Series Schottky. Band (cathode) toward the regulator.
 1,D2,LED 3 mm,LED_D3.0mm,,Status LED. Flat side / cathode to GND. On when GPIO4 is high.
 4,C1 C2 C3 C4,10 uF,CP_Radial_D5.0mm_P2.50mm,,Radial electrolytic. 5 mm body, 2.5 mm pitch, 16 V or higher. Long lead is +. C1 regulator input, C2 regulator output, C3 left of the radio, C4 in the USB-cable gap. None sit under a module.

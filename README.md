@@ -15,7 +15,7 @@ The board is 40.0 mm wide and 185.0 mm long, 1.6 mm thick, two layers. Four M3 h
 - The regulator is a Pololu S7V8F3 #2122 instead of an LD1117V33. A 1S LiPo is 3.0–4.2 V, which is below what a 3.3 V linear regulator can drop. The S7V8F3 bucks and boosts from 2.7–11.8 V. SHDN is tied to VIN, so the regulator stays on whenever the battery is armed. The footprint includes the SHDN hole.
 - The battery connector is the same JST-PH. Pin 1 is positive (red), pin 2 is ground. An arming header is in series with battery positive. A 1N5817 is in series after the switch, band toward the regulator, so a backwards pack does not power the board and the cell cannot be charged backwards through the regulator.
 - The ESP32 VIN pin is not connected. Flight power is the regulator's 3.3 V into the DevKit 3V3 pin and into every sensor. USB can power the ESP32 for programming with the arm switch open. Do not close the arm switch while USB is plugged in. Both the DevKit regulator and the Pololu would drive 3.3 V.
-- GPS is a 5-pin header in the order on Collin's GT-U7: PPS, TXD, RXD, GND, VCC. PPS is not connected. TXD and RXD are UART2. VCC is 3.3 V.
+- GPS is a 5-pin header in the order on Collin's GT-U7: PPS, TXD, RXD, GND, VCC. PPS is not connected. TXD and RXD are UART2. VCC is the armed battery, before the Schottky, because this module's onboard regulator needs 3.6–5 V.
 - A 4-pin header was added for the Adafruit QMC5883P #6388, beside the LoRa module. The compass module is wired off the board.
 - The BME280 and MPU-6050 headers, and the 4.7 k I2C pull-ups, are unchanged in function.
 - A battery divider feeds GPIO35 from the armed battery, before the Schottky. Both resistors are 100 k, so the scale is 2.00 and a full 4.2 V cell is 2.10 V at the pin. A GPIO4 LED shows status. Both are optional to populate.
@@ -24,19 +24,20 @@ The board is 40.0 mm wide and 185.0 mm long, 1.6 mm thick, two layers. Four M3 h
 ## Power
 
 ```
-JST pin 1 (+) -- arm header -- 1N5817 (band toward U7) -- S7V8F3 VIN and SHDN
+JST pin 1 (+) -- arm header -- VBAT_ARMED -- 1N5817 (band toward U7) -- S7V8F3 VIN and SHDN
+VBAT_ARMED -------- GT-U7 VCC, and the top of the battery divider
 JST pin 2 --------- GND
-S7V8F3 VOUT ------- +3.3 V (ESP32 3V3 pin, sensors, radio, SD, GPS)
+S7V8F3 VOUT ------- +3.3 V (ESP32 3V3 pin, sensors, radio, SD)
 ESP32 VIN pin ----- not connected
 ```
 
-Silk on the board says `USB OR BATTERY, NOT BOTH`. Programming: arm switch open, USB only. The sensors are unpowered until the switch is closed. Bench test of the sensors: USB unplugged, battery armed.
+Silk on the board says `USB OR BATTERY, NOT BOTH`. Programming: arm switch open, USB only. The sensors on the 3.3 V rail are unpowered until the switch is closed. The GPS is on VBAT_ARMED, so USB alone does not power it either. Bench test of the sensors: USB unplugged, battery armed.
 
 The Schottky drops about 0.3–0.45 V. The S7V8F3 needs at least 2.7 V at VIN, so keep the pack above about 3.1–3.2 V under load. That is fine for a short L1 flight. It is not a full-discharge cutoff.
 
 C1 is 10 µF on the regulator input. C2 is 10 µF on the regulator output. C3 is 10 µF on 3.3 V, to the left of the LoRa module. C4 is 10 µF on 3.3 V, in the USB-cable gap on the right, not under the DevKit. There is no fifth electrolytic. The Adafruit radio breakout also has its own input capacitor. The striped side of each electrolytic is negative. The long lead is positive, and that lead is the square pad. The body is 5 mm across. None of them sit under a module.
 
-The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([Pololu #2122](https://www.pololu.com/product/2122)). A 3.7 V cell minus the Schottky is about 3.3 V at the regulator, so it is right on the buck/boost line. Rough peaks, not all at once: ESP32 Wi-Fi transmit about 240 mA (Espressif ESP32 datasheet), RFM95W at +20 dBm about 120 mA (HopeRF RFM95W datasheet; Adafruit says to budget 150 mA), GT-U7 about 30–50 mA, microSD write about 50–100 mA. Added together that is near 500 mA, which is the low end of the regulator's rating. A short L1 flight that is not transmitting, writing, and acquiring a GPS fix at the same instant is inside the rating. Do not add another radio.
+The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([Pololu #2122](https://www.pololu.com/product/2122)). A 3.7 V cell minus the Schottky is about 3.3 V at the regulator, so it is right on the buck/boost line. Rough peaks on the 3.3 V rail, not all at once: ESP32 Wi-Fi transmit about 240 mA (Espressif ESP32 datasheet), RFM95W at +20 dBm about 120 mA (HopeRF RFM95W datasheet; Adafruit says to budget 150 mA), microSD write about 50–100 mA. The GT-U7 draws about 30–50 mA from the armed cell, ahead of the regulator, so it is not part of that sum. The 3.3 V peaks are still near the low end of the regulator's rating. A short L1 flight that is not transmitting and writing at the same instant is inside the rating. Do not add another radio.
 
 ## ESP32 sockets
 
@@ -78,7 +79,11 @@ microSD J6, pin 1 toward the battery: 3V, GND, CLK, SO (MISO), SI (MOSI), CS, D1
 
 GPS J4, pin 1 toward the battery: PPS, TXD, RXD, GND, VCC. That is the order printed on this GT-U7. TXD on the module is an output and goes to ESP32 GPIO16 (RX2). RXD on the module is an input and comes from GPIO17 (TX2). The wires cross on purpose. PPS is open. NMEA does not need it. GPIO39 is the free input-only pin that could take a time pulse, and it is also open. A trace from PPS to GPIO39 did not fit without crossing the LoRa reset run, so neither pin is connected. A short jumper can be added later if a 1-pulse-per-second timing mark is wanted.
 
-The u-blox NEO-6M chip itself is 2.7–3.6 V. Many GT-U7 boards put a small LDO in front of it. A low-dropout part (about 0.2 V) fed from 3.3 V still leaves the chip inside its range. An AMS1117-style LDO drops about a volt and will not run from 3.3 V. MakerFocus and Goouuu print 3.6–5 V on the module. This board has no 5 V rail, so VCC is 3.3 V. That cannot overvoltage the chip. If the module never sends NMEA on 3.3 V, it is the high-dropout variant: use a different module. Do not feed the LiPo into VCC. A clone with no LDO would see 4.2 V, which is above the NEO-6M maximum.
+VCC is the net VBAT_ARMED: battery positive after the arm header, on the anode of D1. On a 1S pack that is about 3.7–4.2 V. The 1N5817 drops about 0.3 V, so a 3.7 V pack is near 3.4 V on the cathode, under this module's 3.6 V minimum. The silk by the header says `GPS VCC = VBAT`.
+
+Bench testing of this GT-U7 showed an onboard 3.3 V regulator and a 3.6–5 V VCC spec. On the 3.3 V rail it produced no NMEA and the LED flickered. The module regulator is what the UART pins use, so TXD and RXD stay 3.3 V logic and are safe on GPIO16 and GPIO17 while VCC is the raw cell.
+
+With only USB plugged in, and the arm switch open, the GPS has no power. The rest of the board can be programmed that way. To run the GPS on the bench without a battery, feed the module's VCC from the DevKit VIN pin (USB 5 V) with a jumper, and take that jumper off before the battery is armed. Do not leave the DevKit VIN pin tied to VBAT_ARMED.
 
 Magnetometer J8: +3.3 V, GND, SCL, SDA. That is the Adafruit STEMMA wire order (red, black, yellow, blue) for product 6388. The breakout's own holes are VIN, 3Vo, GND, SCL, SDA, so use jumpers. Do not put 3.3 V on the 3Vo pin; that pin is an output. Address 0x2C. The breakout has 10 k pull-ups of its own, in parallel with the 4.7 k on this board, which is fine. LoRa transmit can disturb the heading; the sensor can sit a few centimeters off the board.
 
@@ -164,7 +169,7 @@ Text is 1.0 mm high with a 0.15 mm stroke, which JLCPCB can print. Module names 
 | U3 | Adafruit microSD #4682 | | Pin 1 (3V) toward the battery. |
 | U4 | GY-521 MPU-6050 | | Pin 1 (+3.3 V) toward the battery. |
 | U5 | 6-pin BME280 | | Pin 1 (+3.3 V) toward the battery. |
-| U6 | GT-U7 | | Pin 1 (PPS) toward the battery, then TXD, RXD, GND, VCC. PPS is not connected. 5-pin header. |
+| U6 | GT-U7 | | Pin 1 (PPS) toward the battery, then TXD, RXD, GND, VCC. PPS is open. VCC is the armed battery. Silk says `GPS VCC = VBAT`. |
 | U7 | Pololu S7V8F3 #2122 | 3.3 V | Pin row is SHDN, VIN, GND, VOUT from the antenna side toward the battery. Match the module. |
 | J1 BAT | JST PH | | Pin 1 is +. The plug leaves the battery edge. |
 | J_ARM | Arm header (J7) | | Pin 1, toward the battery, is battery positive. |
@@ -198,5 +203,5 @@ These were checked against the vendor drawings and product pages, not against th
 - Measure the distance between the two header rows. This board is 25.4 mm. A 0.9 inch (22.86 mm) DevKit will not fit, and there is no second set of holes for it.
 - JST pin 1 is positive by the Adafruit and SparkFun convention. Beep the red wire to the + pad before you connect a battery.
 - Pololu pin order SHDN, VIN, GND, VOUT is from the product text and the isometric drawing, not from a dimensioned pin-name figure. Match the labels on the bottom of the module. Backwards, the regulator is destroyed.
-- This GT-U7 is the 5-pin board, PPS then TXD, RXD, GND, VCC, with pin 1 toward the battery. PPS is open on purpose. Some GT-U7 boards specify 3.6 V minimum. This board feeds VCC 3.3 V on purpose. Do not "fix" a no-fix board by wiring VCC to the LiPo.
+- This GT-U7 is the 5-pin board, PPS then TXD, RXD, GND, VCC, with pin 1 toward the battery. PPS is open on purpose. VCC is the armed cell, before the diode, because this module needs 3.6–5 V. Confirm the header still reads in that order.
 - The S7V8F3 does not disconnect its output while it is enabled. USB and the armed battery will both drive 3.3 V. The rule is simply never to do both.
