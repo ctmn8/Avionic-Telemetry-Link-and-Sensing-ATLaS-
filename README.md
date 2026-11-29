@@ -4,11 +4,11 @@ Avionic Telemetry Link and Sensing. A through-hole flight computer for a NAR L1 
 
 Revision 1.1 is the current board. Revision 1.0 is the previous commit (`v1 (document transfer)`). Screenshots of that revision are in `images/v1.0/`.
 
-The board is 40.0 mm wide and 150.0 mm long, 1.6 mm thick, two layers. Four M3 holes (3.2 mm drill) are centered at (4.5, 4.5), (35.5, 4.5), (4.5, 145.5), and (35.5, 145.5) mm, measured from the battery-end corner. See "Bay length" below before ordering.
+The board is 40.0 mm wide and 185.0 mm long, 1.6 mm thick, two layers. Four M3 holes (3.2 mm drill) are centered at (4.5, 4.5), (35.5, 4.5), (4.5, 126.5), and (35.5, 180.5) mm, measured from the battery-end corner. They are not a rectangle. The DevKit covers the antenna-end left corner, and the USB-end right corner is the capacitor, so one hole sits in the USB-cable gap and one sits beside the antenna. See "Bay length" and "Module outlines" below before ordering.
 
 ## What changed in 1.1
 
-- The ESP32 footprint is two 1x15 female sockets, 25.4 mm apart, for a 30-pin DORHEA-style USB-C DevKit. The old 1x15 pair was a 38-pin DevKitC and will not take this board. Pin 1 (EN, antenna end) is toward the LoRa module. The USB end is toward the battery.
+- The ESP32 footprint is two 1x15 female sockets, 25.4 mm apart, for a 30-pin DORHEA-style USB-C DevKit. The old 1x15 pair was a 38-pin DevKitC and will not take this board. Pin 1 (EN) is the antenna end, at the top edge of the board. USB-C faces the middle of the board, with a gap for the cable plug. The battery is at the other end.
 - LoRa is the Adafruit RFM95W #3072 footprint: a 1x9 row and a 1x5 row, 25.4 mm apart. The U.FL connector faces the top of the board. DIO1 through DIO5 are not connected.
 - The microSD socket is the Adafruit #4682 1x9 header. It shares VSPI with the radio and has its own chip select. Card-detect goes to GPIO34.
 - The +5 V net is gone. Nothing on this board makes 5 V, and the old SD pin 1 was tied to a +5 V flag that no regulator drove.
@@ -16,15 +16,15 @@ The board is 40.0 mm wide and 150.0 mm long, 1.6 mm thick, two layers. Four M3 h
 - The battery connector is the same JST-PH. Pin 1 is positive (red), pin 2 is ground. An arming header is in series with battery positive. A 1N5817 is in series after the switch, band toward the regulator, so a backwards pack does not power the board and the cell cannot be charged backwards through the regulator.
 - The ESP32 VIN pin is not connected. Flight power is the regulator's 3.3 V into the DevKit 3V3 pin and into every sensor. USB can power the ESP32 for programming with the arm switch open. Do not close the arm switch while USB is plugged in. Both the DevKit regulator and the Pololu would drive 3.3 V.
 - GPS is a 4-pin header (the old footprint was a 1x6). It runs from 3.3 V on UART2.
-- A 4-pin header was added for the Adafruit QMC5883P #6388, at the opposite end of the board from the regulator and the battery.
+- A 4-pin header was added for the Adafruit QMC5883P #6388, beside the LoRa module. The compass module is wired off the board.
 - The BME280 and MPU-6050 headers, and the 4.7 k I2C pull-ups, are unchanged in function.
 - A battery divider feeds GPIO35 from the armed battery, before the Schottky. Both resistors are 100 k, so the scale is 2.00 and a full 4.2 V cell is 2.10 V at the pin. A GPIO4 LED shows status. Both are optional to populate.
-- The outline was shortened from 200 mm to 150 mm so it fits an 8 inch electronics-bay coupler with room for the bulkheads.
+- The outline is 185 mm. A 150 mm board cannot hold the real module bodies without putting parts underneath them. 185 mm still fits the clear length of an 8 inch coupler. See "Bay length".
 
 ## Power
 
 ```
-JST pin 1 (+) -- arm header -- 1N5817 (band toward U1) -- S7V8F3 VIN and SHDN
+JST pin 1 (+) -- arm header -- 1N5817 (band toward U7) -- S7V8F3 VIN and SHDN
 JST pin 2 --------- GND
 S7V8F3 VOUT ------- +3.3 V (ESP32 3V3 pin, sensors, radio, SD, GPS)
 ESP32 VIN pin ----- not connected
@@ -34,7 +34,7 @@ Silk on the board says `USB OR BATTERY, NOT BOTH`. Programming: arm switch open,
 
 The Schottky drops about 0.3–0.45 V. The S7V8F3 needs at least 2.7 V at VIN, so keep the pack above about 3.1–3.2 V under load. That is fine for a short L1 flight. It is not a full-discharge cutoff.
 
-C1 is 10 µF on the regulator input. C2 is 10 µF on the regulator output. C4 is beside the ESP32 USB end. C3 is beside the RFM95W VIN pin, above the ESP32 antenna end. The Adafruit radio breakout also has its own input capacitor. The striped side of each electrolytic is negative. The long lead is positive, and that lead is the square pad.
+C1 is 10 µF on the regulator input. C2 is 10 µF on the regulator output. C3 is 10 µF on 3.3 V, to the left of the LoRa module. C4 is 10 µF on 3.3 V, in the USB-cable gap on the right, not under the DevKit. There is no fifth electrolytic. The Adafruit radio breakout also has its own input capacitor. The striped side of each electrolytic is negative. The long lead is positive, and that lead is the square pad. The body is 5 mm across. None of them sit under a module.
 
 The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([Pololu #2122](https://www.pololu.com/product/2122)). A 3.7 V cell minus the Schottky is about 3.3 V at the regulator, so it is right on the buck/boost line. Rough peaks, not all at once: ESP32 Wi-Fi transmit about 240 mA (Espressif ESP32 datasheet), RFM95W at +20 dBm about 120 mA (HopeRF RFM95W datasheet; Adafruit says to budget 150 mA), GT-U7 about 30–50 mA, microSD write about 50–100 mA. Added together that is near 500 mA, which is the low end of the regulator's rating. A short L1 flight that is not transmitting, writing, and acquiring a GPS fix at the same instant is inside the rating. Do not add another radio.
 
@@ -42,7 +42,7 @@ The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([P
 
 Looking at the board with the antenna end up, the left socket is JEL and the right socket is JER. This is the common 30-pin clone pinout (VIN at the bottom of the left header, 3V3 at the bottom of the right header, GND on both headers one pin above that). It is not the Random Nerd Tutorials drawing, which puts 3V3 and VIN at the antenna end.
 
-DevKit boards are sold with the two rows 25.4 mm (1.00 in) apart and with the rows 22.86 mm (0.9 in) apart. This board is 25.4 mm, which is the spacing measured on the common ESP-WROOM-32 DOIT-style board. Both spacings cannot be drilled on a 40 mm board: the extra pair of holes would land on the sockets that are already there. The silk between the sockets says `25.4mm ROWS` and `NOT 22.86`. Measure your DevKit before you solder the sockets. A 22.86 mm module will not fit, and a 25.4 mm module will not fit a 22.86 mm pair.
+DevKit boards are sold with the two rows 25.4 mm (1.00 in) apart and with the rows 22.86 mm (0.9 in) apart. This board is 25.4 mm. The row spacing was measured on the DORHEA board this sled is built for. Both spacings cannot be drilled on a 40 mm board: the extra pair of holes would land on the sockets that are already there. The silk to the right of the DevKit says `25.4mm` and `ROWS`. A 22.86 mm module will not fit.
 
 GPIO34 and GPIO35 are input-only. They have no internal pull-up and no pull-down (Espressif ESP32 datasheet, pins GPIO34–GPIO39). Card detect on GPIO34 and the battery reading on GPIO35 are both inputs, which is what those pins can do. Do not call `pinMode(34, INPUT_PULLUP)`. The microSD breakout already pulls DET up.
 
@@ -130,15 +130,65 @@ Reset the RFM95W by pulsing `PIN_LORA_RST` low for at least 100 µs, then drive 
 
 ## Bay length
 
-LOC's EB-214 is not a 4 inch bay. The LOC electronics-bay page lists "Electronics Bay 2.14" (54 mm)" as a light bay that uses a 5.5 inch coupler, and "Electronics Bay 3.90" (98 mm)" as the 4 inch bay, 8 inches long. The matching coupler page lists the 3.90 inch (98 mm) coupler as 8 inches long. 5.5 inches is 140 mm, and the bulkheads eat both ends, so this 150 mm board does not fit an EB-214. It is also 40 mm wide, which is the wrong width for a 54 mm tube. The board is sized for the 98 mm bay.
+LOC's EB-214 is not a 4 inch bay. The LOC electronics-bay page lists "Electronics Bay 2.14" (54 mm)" as a light bay that uses a 5.5 inch coupler, and "Electronics Bay 3.90" (98 mm)" as the 4 inch bay, 8 inches long. The matching coupler page lists the 3.90 inch (98 mm) coupler as 8 inches long. 5.5 inches is 140 mm, and the bulkheads eat both ends, so this board does not fit an EB-214. It is also 40 mm wide, which is the wrong width for a 54 mm tube. The board is sized for the 98 mm bay.
 
-An 8 inch coupler is 203 mm outside. The Apogee 98 mm e-bay (kit 10560) glues a stop ring 1/4 inch (6.4 mm) in from each end of an AC-98 coupler, and the bulkheads sit against those rings, so the clear sled length is about 7.5 inches (190 mm). The eye bolts are on the outside of the bulkheads. A 200 mm board would have filled that coupler with nothing left for the bulkheads. 150 mm leaves about 40 mm. The Zephyr kit itself (04997) is motor ejection and has no avionics bay; its AC-98 coupler is the same 4 inch by 8 inch tube, and the dual-deploy conversion uses that e-bay.
+An 8 inch coupler is 203 mm outside. The Apogee 98 mm e-bay (kit 10560) glues a stop ring 1/4 inch (6.4 mm) in from each end of an AC-98 coupler, and the bulkheads sit against those rings, so the clear sled length is about 7.5 inches (190 mm). The eye bolts are on the outside of the bulkheads. A 200 mm board would have filled that coupler with nothing left for the bulkheads. The real module bodies do not fit in 150 mm without stacking parts on top of each other, so the board is 185 mm. That leaves about 5 mm in the 190 mm clear length. The Zephyr kit itself (04997) is motor ejection and has no avionics bay; its AC-98 coupler is the same 4 inch by 8 inch tube, and the dual-deploy conversion uses that e-bay.
 
 LOC does not publish the center-to-center distance of the all-thread. The 4 inch bays run 1/4 inch rod the length of the bay. Measure the gap between the rods on the bay you actually have. The board is 40 mm wide so it can sit between them in a 98 mm tube. The hole pattern above is what the sled has to match.
 
+## Module outlines
+
+Every plug-in module is drawn on the board at its real size, on the fabrication layer, the courtyard, and the silkscreen. No resistor, capacitor, diode, connector, or other part sits inside those outlines. The modules plug into female headers about 8.5 mm tall, so nothing tall is under them either. Low parts under a module are not used here. Everything is through-hole and hand-soldered.
+
+The DevKit antenna end is the top 6.6 mm of the board, from x = 0.6 mm to 29.1 mm. That window has no copper pour, no tracks, and no other module. Espressif's module keepout is the reason. USB-C is not on the board edge. The plug end of the DevKit stops about 12 mm short of the LoRa module, which is enough for a USB-C cable. The RFM95W U.FL connector is at the right edge of the board.
+
+| Module | Outline drawn | Source |
+| --- | --- | --- |
+| U1 ESP32 | 52.0 × 28.5 mm, left edge at 0.6 mm | USB-C 30-pin DevKit listings are 52 × 28 mm and 52 × 28.5 mm. The original DOIT micro-USB board is 51.45 × 28.33 mm (espboards.dev). Buttons sit on the DevKit, inside this outline. A 28.0 mm-wide board still fits. A wider one hangs into the label strip. |
+| U2 LoRa | 29 × 25 mm | Adafruit RFM95W #3072, 29 × 25 × 4 mm. The 29 mm side is across the two headers. U.FL is outboard of the 5-pin row. |
+| U3 microSD | 25.4 × 22.8 mm | Adafruit #4682. |
+| U4 IMU | 21.2 × 16.4 mm | Common GY-521, excluding the pins. |
+| U5 BME280 | 15.5 × 11.8 mm | Common 6-pin mini module. An Adafruit BME280 (about 17.8 × 19 mm) does not fit this header. |
+| U6 GPS | 27.6 × 26.6 mm | GT-U7 PCB. Some listings say 28 × 27 × 4 mm. The ceramic patch is a separate antenna on the IPEX lead, on the face of the module. Many GT-U7 boards are 5-pin; this header is 4-pin. |
+| U7 regulator | 17.1 × 12.0 mm | Pololu S7V8F3 #2122 courtyard, turned so the body is wide and short. |
+| J8 compass | header only | The QMC5883P #6388 is not plugged onto this header. The silk rectangle is the header plastic. The module is wired off the board. |
+
+## Silkscreen labels
+
+Text is 1.0 mm high with a 0.15 mm stroke, which JLCPCB can print. Module names sit outside the outline so they stay visible after the module is installed. The ESP32 pin names are between the two sockets, under the DevKit; `U1 ESP32` to the right of the module stays visible. Polarity: electrolytic `+` is the square pad, the diode band is marked `K` toward the regulator, and the battery silk has `+` and `-`.
+
+| Code | Part | Value | Orientation |
+| --- | --- | --- | --- |
+| U1 | ESP32 DevKit, sockets JEL and JER | 30-pin USB-C | Antenna and pin 1 (EN) at the top edge. USB-C toward the middle. Rows 25.4 mm. |
+| U2 | Adafruit RFM95W #3072 | 915 MHz LoRa | 9-pin header on the battery side of the module. U.FL at the right edge. |
+| U3 | Adafruit microSD #4682 | | Pin 1 (3V) toward the battery. |
+| U4 | GY-521 MPU-6050 | | Pin 1 (+3.3 V) toward the battery. |
+| U5 | 6-pin BME280 | | Pin 1 (+3.3 V) toward the battery. |
+| U6 | GT-U7 | | Pin 1 (VCC) toward the battery. 4-pin header. |
+| U7 | Pololu S7V8F3 #2122 | 3.3 V | Pin row is SHDN, VIN, GND, VOUT from the antenna side toward the battery. Match the module. |
+| J1 BAT | JST PH | | Pin 1 is +. The plug leaves the battery edge. |
+| J_ARM | Arm header (J7) | | Pin 1, toward the battery, is battery positive. |
+| D1 | 1N5817 | | Band toward the regulator. Silk `K` is the cathode. |
+| D2 | LED | 3 mm | Flat side and the cathode go to ground. On when GPIO4 is high. |
+| R1 | I2C pull-up | 4.7 k | SCL, GPIO22, to 3.3 V. |
+| R2 | I2C pull-up | 4.7 k | SDA, GPIO21, to 3.3 V. |
+| R3 | Divider, top | 100 k | Armed battery to GPIO35. |
+| R4 | Divider, bottom | 100 k | GPIO35 to ground. |
+| R5 | LED resistor | 470 ohm | |
+| C1 | Electrolytic | 10 µF | Regulator input. `+` is the square pad. |
+| C2 | Electrolytic | 10 µF | Regulator output. `+` is the square pad. |
+| C3 | Electrolytic | 10 µF | 3.3 V, left of the LoRa module. |
+| C4 | Electrolytic | 10 µF | 3.3 V, in the USB-cable gap. Not under the DevKit. |
+| J8 | QMC5883P header | | Off-board module. Pin 1 is +3.3 V, then GND, SCL, SDA. |
+
 ## Fabrication
 
-`gerbers/ATLaS-v1.1-JLCPCB.zip` is the set to upload: front and back copper, masks, silkscreens, the outline, plated and non-plated drills, and the job file. 2 layers, 1.6 mm, default FR-4. The back copper is a solid ground pour.
+`gerbers/ATLaS-v1.1-JLCPCB.zip` is the set to upload: front and back copper, masks, silkscreens, the outline, plated and non-plated drills, and the job file. 2 layers, 1.6 mm, default FR-4. The back copper is a solid ground pour, with a hole over the DevKit antenna.
+
+Pictures of this revision, with the module outlines drawn on the board, are in `docs/`:
+
+- `docs/ATLaS-v1.1-top.png` and `docs/ATLaS-v1.1-bottom.png` are the 3D views.
+- `docs/ATLaS-v1.1-top-2d.png` and `docs/ATLaS-v1.1-bottom-2d.png` are the flat plots. The top plot includes the fabrication and courtyard outlines.
 
 ## Check these before you solder
 
