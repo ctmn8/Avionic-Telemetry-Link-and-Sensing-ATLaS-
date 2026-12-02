@@ -1,16 +1,17 @@
 Qty,Refs,Value,Footprint,Part,Notes
 1,U7,S7V8F3,ATLaS:S7V8F3,Pololu #2122,3.3 V buck-boost. Direct-solder the included header. Pin order from the antenna side: SHDN VIN GND VOUT. Tie SHDN to VIN. Silk U7 REG.
-1,,ESP32-WROOM-32 DevKit,two 1x15 sockets,DORHEA 30-pin USB-C,Not a board part. Solder its male headers and plug into JEL and JER. Rows 25.4 mm. Confirm silkscreen before soldering.
+1,,ESP32-WROOM-32 DevKit,two 1x15 sockets,DORHEA 30-pin USB-C,"Not a board part. Plug in component side up, antenna at y=185. Left socket is GPIO23..3V3, right socket is EN..VIN. Rows 25.4 mm. 3V3 must not land on VIN."
 2,JEL JER,1x15 socket,PinSocket_1x15_P2.54mm_Vertical,,Female. 25.4 mm between the two rows.
 1,J5,1x09 socket,PinSocket_1x09_P2.54mm_Vertical,Adafruit RFM95W #3072,915 MHz U.FL. VIN GND EN G0 SCK MISO MOSI CS RST.
 1,J5B,1x05 socket,PinSocket_1x05_P2.54mm_Vertical,Adafruit RFM95W #3072,DIO1-DIO5. Leave open. 25.4 mm from J5.
-1,J6,1x09 socket,PinSocket_1x09_P2.54mm_Vertical,Adafruit microSD #4682,3V GND CLK SO SI CS D1 DAT2 DET. 3.3 V only.
+1,J6,1x09 socket,PinSocket_1x09_P2.54mm_Vertical,Adafruit microSD #4682,"3V GND CLK SO SI CS D1 DAT2 DET. Pin 1 is the antenna end. Card slot faces x=0. 3.3 V only."
 1,J1,JST PH 2-pin,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal,S2B-PH-K-S,Pin 1 is +. Continuity-check the red wire before first power.
-1,J7,1x02 header,PinHeader_1x02_P2.54mm_Vertical,,Arm switch. Close to power the radio and sensors.
-1,J8,1x04 header,PinHeader_1x04_P2.54mm_Vertical,Adafruit QMC5883P #6388,Off-board module. Header is +3.3 GND SCL SDA. Module holes are VIN 3Vo GND SCL SDA; use jumpers. Do not feed 3Vo. Address 0x2C. Silk J8 QMC.
+1,J7,1x02 header,PinHeader_1x02_P2.54mm_Vertical,,Arm switch. Close to run from the battery. USB already feeds the 3.3 V rail through the DevKit.
+1,J8,1x04 header,PinHeader_1x04_P2.54mm_Vertical,Adafruit QMC5883P #6388,"Off-board. Silk MAG 6388. Header is VIN/3V3 GND SCL SDA, matching the #6388 STEMMA order. The module's 3Vo hole is an output and is not on this header. Address 0x2C."
 1,J2,1x06 socket,PinSocket_1x06_P2.54mm_Vertical,BME280 module,VIN GND SCL SDA CSB SDO. CSB high and SDO low selects 0x76.
 1,J3,1x08 socket,PinSocket_1x08_P2.54mm_Vertical,GY-521 MPU-6050,AD0 low selects 0x68. XDA and XCL open.
-1,J4,1x05 socket,PinSocket_1x05_P2.54mm_Vertical,GT-U7,"PPS TXD RXD GND VCC. PPS is open. TXD to GPIO16, RXD from GPIO17. VCC is VBAT_ARMED (after the arm header, before D1), 3.6-5 V into the module LDO."
+1,J4,1x05 socket,PinSocket_1x05_P2.54mm_Vertical,GT-U7,"PPS TXD RXD GND VCC. PPS is open. TXD to GPIO16, RXD from GPIO17. VCC is GPS_VCC from J9 pin 2 only."
+1,J9,1x03 header,PinHeader_1x03_P2.54mm_Vertical,,"GPS PWR. Pin 1 VBAT_ARMED, pin 2 GPS VCC, pin 3 DevKit VIN. One jumper: 1-2 flight, 2-3 USB bench. Plain 2.54 mm header."
 1,D1,1N5817,D_DO-41_SOD81_P10.16mm_Horizontal,,Series Schottky. Band (cathode) toward the regulator.
 1,D2,LED 3 mm,LED_D3.0mm,,Status LED. Flat side / cathode to GND. On when GPIO4 is high.
 4,C1 C2 C3 C4,10 uF,CP_Radial_D5.0mm_P2.50mm,,Radial electrolytic. 5 mm body, 2.5 mm pitch, 16 V or higher. Long lead is +. C1 regulator input, C2 regulator output, C3 left of the radio, C4 in the USB-cable gap. None sit under a module.
@@ -18,3 +19,4 @@ Qty,Refs,Value,Footprint,Part,Notes
 2,R3 R4,100 k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,Battery divider. Equal resistors, scale 2.00. R3 is armed-battery to GPIO35. R4 is GPIO35 to ground. 1/4 W.
 1,R5,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,,LED series resistor. 1/4 W. Silk R5 470.
 4,H1 H2 H3 H4,M3,MountingHole_3.2mm_M3,,3.2 mm holes. Not connected to GND. Centers (4.5 4.5), (35.5 4.5), (4.5 126.5), (35.5 180.5) mm from the battery-end corner.
+7,T1 T2 T3 T4 T5 T6 T7,3 mm hole,MountingHole_3mm,,Zip ties and one strain relief. Not a purchased part. DevKit (34.8 152) (34.8 160), GPS (33.8 83.6) (33.8 90.4), LoRa (16.0 124.8) (23.2 124.8), battery strain (21.3 7.0).

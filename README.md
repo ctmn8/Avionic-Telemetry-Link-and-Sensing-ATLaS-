@@ -4,44 +4,53 @@ Avionic Telemetry Link and Sensing. A through-hole flight computer for a NAR L1 
 
 Revision 1.1 is the current board. Revision 1.0 is the previous commit (`v1 (document transfer)`). Screenshots of that revision are in `images/v1.0/`.
 
-The board is 40.0 mm wide and 185.0 mm long, 1.6 mm thick, two layers. Four M3 holes (3.2 mm drill) are centered at (4.5, 4.5), (35.5, 4.5), (4.5, 126.5), and (35.5, 180.5) mm, measured from the battery-end corner. They are not a rectangle. The DevKit covers the antenna-end left corner, and the USB-end right corner is the capacitor, so one hole sits in the USB-cable gap and one sits beside the antenna. See "Bay length" and "Module outlines" below before ordering.
+The board is 40.0 mm wide and 185.0 mm long, 1.6 mm thick, two layers. The 185 mm length is still pending a measurement of the bay. It was not changed in this pass. Four M3 holes (3.2 mm drill) are centered at (4.5, 4.5), (35.5, 4.5), (4.5, 126.5), and (35.5, 180.5) mm, measured from the battery-end corner. They are not a rectangle. The DevKit covers the antenna-end left corner, and the USB-end right corner is the capacitor, so one hole sits in the USB-cable gap and one sits beside the antenna. See "Bay length" and "Module outlines" below before ordering.
 
 ## What changed in 1.1
 
-- The ESP32 footprint is two 1x15 female sockets, 25.4 mm apart, for a 30-pin DORHEA-style USB-C DevKit. The old 1x15 pair was a 38-pin DevKitC and will not take this board. Pin 1 (EN) is the antenna end, at the top edge of the board. USB-C faces the middle of the board, with a gap for the cable plug. The battery is at the other end.
+- The ESP32 footprint is two 1x15 female sockets, 25.4 mm apart, for a 30-pin DORHEA-style USB-C DevKit. The old 1x15 pair was a 38-pin DevKitC and will not take this board. Pin 1 of both sockets is the antenna end, at y = 185 mm. The EN..VIN column is the right socket (x = 27.55 mm) and the GPIO23..3V3 column is the left socket (x = 2.15 mm), so an upright DevKit with the component side up and its antenna at y = 185 lines up pin for pin. 3V3 does not land on VIN. USB-C faces the middle of the board, with a gap for the cable plug. The battery is at the other end.
 - LoRa is the Adafruit RFM95W #3072 footprint: a 1x9 row and a 1x5 row, 25.4 mm apart. The U.FL connector faces the top of the board. DIO1 through DIO5 are not connected.
-- The microSD socket is the Adafruit #4682 1x9 header. It shares VSPI with the radio and has its own chip select. Card-detect goes to GPIO34.
+- The microSD socket is the Adafruit #4682 1x9 header, turned 180 degrees so the card slot faces the board edge at x = 0. Pin 1 stays the 3V pin and is now the antenna end of that header. It shares VSPI with the radio and has its own chip select. Card-detect goes to GPIO34.
 - The +5 V net is gone. Nothing on this board makes 5 V, and the old SD pin 1 was tied to a +5 V flag that no regulator drove.
 - The regulator is a Pololu S7V8F3 #2122 instead of an LD1117V33. A 1S LiPo is 3.0–4.2 V, which is below what a 3.3 V linear regulator can drop. The S7V8F3 bucks and boosts from 2.7–11.8 V. SHDN is tied to VIN, so the regulator stays on whenever the battery is armed. The footprint includes the SHDN hole.
 - The battery connector is the same JST-PH. Pin 1 is positive (red), pin 2 is ground. An arming header is in series with battery positive. A 1N5817 is in series after the switch, band toward the regulator, so a backwards pack does not power the board and the cell cannot be charged backwards through the regulator.
-- The ESP32 VIN pin is not connected. Flight power is the regulator's 3.3 V into the DevKit 3V3 pin and into every sensor. USB can power the ESP32 for programming with the arm switch open. Do not close the arm switch while USB is plugged in. Both the DevKit regulator and the Pololu would drive 3.3 V.
-- GPS is a 5-pin header in the order on Collin's GT-U7: PPS, TXD, RXD, GND, VCC. PPS is not connected. TXD and RXD are UART2. VCC is the armed battery, before the Schottky, because this module's onboard regulator needs 3.6–5 V.
-- A 4-pin header was added for the Adafruit QMC5883P #6388, beside the LoRa module. The compass module is wired off the board.
+- Flight power is the regulator's 3.3 V into the DevKit 3V3 pin and into the sensors, the radio, and the microSD. That 3V3 pin is tied to the board's 3.3 V rail, so USB alone does power those parts through the DevKit's onboard regulator. Do not close the arm switch while USB is plugged in. Both the DevKit regulator and the Pololu would drive 3.3 V.
+- The DevKit VIN pin goes only to J9 pin 3. It is not tied to the battery and it is not tied to 3.3 V.
+- GPS is a 5-pin header in the order on Collin's GT-U7: PPS, TXD, RXD, GND, VCC. PPS is not connected. TXD and RXD are UART2. VCC comes only from J9 pin 2. Jumper J9 pins 1-2 for the armed battery in flight. Jumper pins 2-3 to run the GPS from DevKit VIN on USB. One jumper only.
+- A 4-pin header, silkscreen `MAG 6388`, is the Adafruit QMC5883P #6388. The compass module is wired off the board. Pin order is VIN/3V3, GND, SCL, SDA.
 - The BME280 and MPU-6050 headers, and the 4.7 k I2C pull-ups, are unchanged in function.
 - A battery divider feeds GPIO35 from the armed battery, before the Schottky. Both resistors are 100 k, so the scale is 2.00 and a full 4.2 V cell is 2.10 V at the pin. A GPIO4 LED shows status. Both are optional to populate.
-- The outline is 185 mm. A 150 mm board cannot hold the real module bodies without putting parts underneath them. 185 mm still fits the clear length of an 8 inch coupler. See "Bay length".
+- The outline is still 185 mm. A 150 mm board cannot hold the real module bodies without putting parts underneath them. The length stays 185 mm until the bay is measured. See "Bay length".
+- 3 mm zip-tie holes: a pair beside the DevKit, a pair beside the GPS, a pair in the USB gap beside the LoRa module, and one strain-relief hole beside the battery connector.
 
 ## Power
 
 ```
 JST pin 1 (+) -- arm header -- VBAT_ARMED -- 1N5817 (band toward U7) -- S7V8F3 VIN and SHDN
-VBAT_ARMED -------- GT-U7 VCC, and the top of the battery divider
+VBAT_ARMED -------- J9 pin 1, and the top of the battery divider
+J9 pin 2 ---------- GT-U7 VCC only
+J9 pin 3 ---------- DevKit VIN (USB 5 V when the DevKit is on USB)
 JST pin 2 --------- GND
-S7V8F3 VOUT ------- +3.3 V (ESP32 3V3 pin, sensors, radio, SD)
-ESP32 VIN pin ----- not connected
+S7V8F3 VOUT ------- +3.3 V, tied to the DevKit 3V3 pin, sensors, radio, SD
 ```
 
-Silk on the board says `USB OR BATTERY, NOT BOTH`. Programming: arm switch open, USB only. The sensors on the 3.3 V rail are unpowered until the switch is closed. The GPS is on VBAT_ARMED, so USB alone does not power it either. Bench test of the sensors: USB unplugged, battery armed.
+J9 is a 3-pin header, silk `GPS PWR`. Fit one jumper.
+
+- Pins 1-2: flight. GPS VCC is the armed battery, about 3.7–4.2 V on a 1S pack.
+- Pins 2-3: bench, USB only. GPS VCC is the DevKit VIN pin. Take this jumper off before arming.
+- Both jumpers at once ties the cell to USB 5 V. Do not do that.
+
+Silk on the board says `USB OR BATT, NOT BOTH`. Programming and sensor checkout: arm switch open, USB only, J9 on pins 2-3 if the GPS should run. USB does power the sensors, the radio, and the microSD, because the DevKit 3V3 pin feeds the board's 3.3 V rail. USB does not power the GPS until that jumper is on. Do not arm the battery while USB is plugged in, and do not arm it with the bench jumper installed.
 
 The Schottky drops about 0.3–0.45 V. The S7V8F3 needs at least 2.7 V at VIN, so keep the pack above about 3.1–3.2 V under load. That is fine for a short L1 flight. It is not a full-discharge cutoff.
 
 C1 is 10 µF on the regulator input. C2 is 10 µF on the regulator output. C3 is 10 µF on 3.3 V, to the left of the LoRa module. C4 is 10 µF on 3.3 V, in the USB-cable gap on the right, not under the DevKit. There is no fifth electrolytic. The Adafruit radio breakout also has its own input capacitor. The striped side of each electrolytic is negative. The long lead is positive, and that lead is the square pad. The body is 5 mm across. None of them sit under a module.
 
-The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([Pololu #2122](https://www.pololu.com/product/2122)). A 3.7 V cell minus the Schottky is about 3.3 V at the regulator, so it is right on the buck/boost line. Rough peaks on the 3.3 V rail, not all at once: ESP32 Wi-Fi transmit about 240 mA (Espressif ESP32 datasheet), RFM95W at +20 dBm about 120 mA (HopeRF RFM95W datasheet; Adafruit says to budget 150 mA), microSD write about 50–100 mA. The GT-U7 draws about 30–50 mA from the armed cell, ahead of the regulator, so it is not part of that sum. The 3.3 V peaks are still near the low end of the regulator's rating. A short L1 flight that is not transmitting and writing at the same instant is inside the rating. Do not add another radio.
+The S7V8F3 is rated 500 mA to 1 A, and still over 500 mA when it is boosting ([Pololu #2122](https://www.pololu.com/product/2122)). A 3.7 V cell minus the Schottky is about 3.3 V at the regulator, so it is right on the buck/boost line. Rough peaks on the 3.3 V rail, not all at once: ESP32 Wi-Fi transmit about 240 mA (Espressif ESP32 datasheet), RFM95W at +20 dBm about 120 mA (HopeRF RFM95W datasheet; Adafruit says to budget 150 mA), microSD write about 50–100 mA. With the flight jumper on J9 (pins 1-2), the GT-U7 draws about 30–50 mA from the armed cell, ahead of the regulator, so it is not part of that sum. The bench jumper (pins 2-3) takes that current from USB instead. The 3.3 V peaks are still near the low end of the regulator's rating. A short L1 flight that is not transmitting and writing at the same instant is inside the rating. Do not add another radio.
 
 ## ESP32 sockets
 
-Looking at the board with the antenna end up, the left socket is JEL and the right socket is JER. This is the common 30-pin clone pinout (VIN at the bottom of the left header, 3V3 at the bottom of the right header, GND on both headers one pin above that). It is not the Random Nerd Tutorials drawing, which puts 3V3 and VIN at the antenna end.
+Looking at the board with the antenna end up, the left socket is JEL and the right socket is JER. This is the common 30-pin clone pinout, mirrored so the module can sit component-side up. With the antenna end up, 3V3 is at the bottom of the left header and VIN is at the bottom of the right header. GND is one pin above that on both headers. Hold the DevKit with its component side up and its antenna at the board edge y = 185. Every signal pin then meets the socket with the same name, and 3V3 does not land on VIN. It is not the Random Nerd Tutorials drawing, which puts 3V3 and VIN at the antenna end.
 
 DevKit boards are sold with the two rows 25.4 mm (1.00 in) apart and with the rows 22.86 mm (0.9 in) apart. This board is 25.4 mm. The row spacing was measured on the DORHEA board this sled is built for. Both spacings cannot be drilled on a 40 mm board: the extra pair of holes would land on the sockets that are already there. The silk to the right of the DevKit says `25.4mm` and `ROWS`. A 22.86 mm module will not fit.
 
@@ -49,25 +58,25 @@ GPIO34 and GPIO35 are input-only. They have no internal pull-up and no pull-down
 
 GPIO0, GPIO2, GPIO5, GPIO12, and GPIO15 are the strapping pins. All five are open on this board. GPIO12 (MTDI) has an internal pull-down and must not be pulled high at boot, or the module selects 1.8 V flash and does not start (Espressif, strapping pins). Nothing on this board pulls it high. GPIO6 through GPIO11 are inside the module and are not on the headers.
 
-Do not connect the pin next to VIN (left pin 13). On some boards that pin is GPIO13 and on others it is ground. Ground is left pin 14 and right pin 14 only. If the pin next to VIN or the pin next to 3V3 is not labeled GND, stop and do not solder.
+Do not connect the pin next to VIN (right pin 13). On some boards that pin is GPIO13 and on others it is ground. Ground is left pin 14 and right pin 14 only. If the pin next to VIN or the pin next to 3V3 is not labeled GND, stop and do not solder.
 
 | Left (JEL), antenna to USB | GPIO | Net | Right (JER), antenna to USB | GPIO | Net |
 | --- | --- | --- | --- | --- | --- |
-| 1 EN | EN | open | 1 | 23 | MOSI |
-| 2 VP | 36 | open | 2 | 22 | SCL |
-| 3 VN | 39 | open | 3 TX0 | 1 | open |
-| 4 | 34 | SD_DET | 4 RX0 | 3 | open |
-| 5 | 35 | VBAT_ADC | 5 | 21 | SDA |
-| 6 | 32 | IMU_INT | 6 | 19 | MISO |
-| 7 | 33 | SD_CS | 7 | 18 | SCK |
-| 8 | 25 | LORA_IRQ | 8 | 5 | open |
-| 9 | 26 | LORA_RST | 9 TX2 | 17 | GPS_RX |
-| 10 | 27 | LORA_CS | 10 RX2 | 16 | GPS_TX |
-| 11 | 14 | open | 11 | 4 | LED |
-| 12 | 12 | open | 12 | 2 | open |
-| 13 | 13 | open | 13 | 15 | open |
+| 1 | 23 | MOSI | 1 EN | EN | open |
+| 2 | 22 | SCL | 2 VP | 36 | open |
+| 3 TX0 | 1 | open | 3 VN | 39 | open |
+| 4 RX0 | 3 | open | 4 | 34 | SD_DET |
+| 5 | 21 | SDA | 5 | 35 | VBAT_ADC |
+| 6 | 19 | MISO | 6 | 32 | IMU_INT |
+| 7 | 18 | SCK | 7 | 33 | SD_CS |
+| 8 | 5 | open | 8 | 25 | LORA_IRQ |
+| 9 TX2 | 17 | GPS_RX | 9 | 26 | LORA_RST |
+| 10 RX2 | 16 | GPS_TX | 10 | 27 | LORA_CS |
+| 11 | 4 | LED | 11 | 14 | open |
+| 12 | 2 | open | 12 | 12 | open |
+| 13 | 15 | open | 13 | 13 | open |
 | 14 | GND | GND | 14 | GND | GND |
-| 15 | VIN | open | 15 | 3V3 | +3.3 V |
+| 15 | 3V3 | +3.3 V | 15 | VIN | J9 pin 3 |
 
 ## Other headers
 
@@ -75,17 +84,15 @@ LoRa J5, from the ESP32 toward the top of the board: VIN (+3.3 V), GND, EN (+3.3
 
 RST is active low. The HopeRF RFM95/96/97/98W datasheet (section 7.2) calls the pin NRESET: leave it floating during power-on reset, and for a manual reset pull it low for 100 µs, release it, and wait 5 ms. The breakout pulls RST up, so with GPIO26 high-impedance at boot the radio is running, not held in reset. Adafruit's learn-guide pinout sentence says the opposite ("pulled high by default which is reset; pull low to turn on"). Their own RFM9x example does what the datasheet says: drive RST high to run, and pulse it low to reset. Follow the datasheet and the example, not that one sentence.
 
-microSD J6, pin 1 toward the battery: 3V, GND, CLK, SO (MISO), SI (MOSI), CS, D1, DAT2, DET. That is the Adafruit #4682 header (their Eagle board and the learn-guide pinout). D1 and DAT2 are open. CS is GPIO33. DET is GPIO34. With no card, the breakout shorts DET to ground. With a card in, the breakout's 4.7 k pull-up takes DET high. GPIO34 cannot pull itself up, and this board does not add a second resistor. Power this header from 3.3 V only. 5 V or the raw LiPo will destroy the card.
+microSD J6 is turned so the card slot faces the left edge of the board (x = 0) instead of the IMU. Pin 1 is the antenna end of the header, on the right side of the module. From pin 1 toward the battery the order is 3V, GND, CLK, SO (MISO), SI (MOSI), CS, D1, DAT2, DET. That is the Adafruit #4682 header (their Eagle board and the learn-guide pinout). D1 and DAT2 are open. CS is GPIO33. DET is GPIO34. With no card, the breakout shorts DET to ground. With a card in, the breakout's 4.7 k pull-up takes DET high. GPIO34 cannot pull itself up, and this board does not add a second resistor. Power this header from 3.3 V only. 5 V or the raw LiPo will destroy the card.
 
 GPS J4, pin 1 toward the battery: PPS, TXD, RXD, GND, VCC. That is the order printed on this GT-U7. TXD on the module is an output and goes to ESP32 GPIO16 (RX2). RXD on the module is an input and comes from GPIO17 (TX2). The wires cross on purpose. PPS is open. NMEA does not need it. GPIO39 is the free input-only pin that could take a time pulse, and it is also open. A trace from PPS to GPIO39 did not fit without crossing the LoRa reset run, so neither pin is connected. A short jumper can be added later if a 1-pulse-per-second timing mark is wanted.
 
-VCC is the net VBAT_ARMED: battery positive after the arm header, on the anode of D1. On a 1S pack that is about 3.7–4.2 V. The 1N5817 drops about 0.3 V, so a 3.7 V pack is near 3.4 V on the cathode, under this module's 3.6 V minimum. The silk by the header says `GPS VCC = VBAT`.
+VCC is the net GPS_VCC, and it is connected only to J9 pin 2. It is not tied to 3.3 V and it is not tied straight to the battery. J9 pin 1 is VBAT_ARMED, battery positive after the arm header and on the anode of D1. On a 1S pack that is about 3.7–4.2 V with the flight jumper (pins 1-2) fitted. The 1N5817 drops about 0.3 V, so a 3.7 V pack is near 3.4 V on the cathode, under this module's 3.6 V minimum. That is why VCC is taken before the diode. The silk by the header says `VCC FROM J9`.
 
-Bench testing of this GT-U7 showed an onboard 3.3 V regulator and a 3.6–5 V VCC spec. On the 3.3 V rail it produced no NMEA and the LED flickered. The module regulator is what the UART pins use, so TXD and RXD stay 3.3 V logic and are safe on GPIO16 and GPIO17 while VCC is the raw cell.
+Bench testing of this GT-U7 showed an onboard 3.3 V regulator and a 3.6–5 V VCC spec. On the 3.3 V rail it produced no NMEA and the LED flickered. The module regulator is what the UART pins use, so TXD and RXD stay 3.3 V logic and are safe on GPIO16 and GPIO17. For a USB-only bench run, jumper J9 pins 2-3. That feeds DevKit VIN (USB 5 V) to the module and nothing else. Remove that jumper before arming. Do not jumper VIN to the GPS any other way, and do not fit both J9 jumpers.
 
-With only USB plugged in, and the arm switch open, the GPS has no power. The rest of the board can be programmed that way. To run the GPS on the bench without a battery, feed the module's VCC from the DevKit VIN pin (USB 5 V) with a jumper, and take that jumper off before the battery is armed. Do not leave the DevKit VIN pin tied to VBAT_ARMED.
-
-Magnetometer J8: +3.3 V, GND, SCL, SDA. That is the Adafruit STEMMA wire order (red, black, yellow, blue) for product 6388. The breakout's own holes are VIN, 3Vo, GND, SCL, SDA, so use jumpers. Do not put 3.3 V on the 3Vo pin; that pin is an output. Address 0x2C. The breakout has 10 k pull-ups of its own, in parallel with the 4.7 k on this board, which is fine. LoRa transmit can disturb the heading; the sensor can sit a few centimeters off the board.
+Magnetometer J8, silk `MAG 6388`: VIN/3V3, GND, SCL, SDA. That matches the Adafruit #6388 wiring in the learn guide (VIN, GND, SCL, SDA; STEMMA colors red, black, yellow, blue). The breakout also has a 3Vo hole between VIN and GND on the board itself. 3Vo is a regulator output and is not on this header. Do not feed it. Use jumpers from J8 to VIN, GND, SCL, and SDA. Address 0x2C. The breakout has 10 k pull-ups of its own, in parallel with the 4.7 k on this board, which is fine. LoRa transmit can disturb the heading; the sensor can sit a few centimeters off the board.
 
 I2C pull-ups are R1 (SCL, GPIO22) and R2 (SDA, GPIO21), both 4.7 k to 3.3 V.
 
@@ -137,7 +144,7 @@ Reset the RFM95W by pulsing `PIN_LORA_RST` low for at least 100 µs, then drive 
 
 LOC's EB-214 is not a 4 inch bay. The LOC electronics-bay page lists "Electronics Bay 2.14" (54 mm)" as a light bay that uses a 5.5 inch coupler, and "Electronics Bay 3.90" (98 mm)" as the 4 inch bay, 8 inches long. The matching coupler page lists the 3.90 inch (98 mm) coupler as 8 inches long. 5.5 inches is 140 mm, and the bulkheads eat both ends, so this board does not fit an EB-214. It is also 40 mm wide, which is the wrong width for a 54 mm tube. The board is sized for the 98 mm bay.
 
-An 8 inch coupler is 203 mm outside. The Apogee 98 mm e-bay (kit 10560) glues a stop ring 1/4 inch (6.4 mm) in from each end of an AC-98 coupler, and the bulkheads sit against those rings, so the clear sled length is about 7.5 inches (190 mm). The eye bolts are on the outside of the bulkheads. A 200 mm board would have filled that coupler with nothing left for the bulkheads. The real module bodies do not fit in 150 mm without stacking parts on top of each other, so the board is 185 mm. That leaves about 5 mm in the 190 mm clear length. The Zephyr kit itself (04997) is motor ejection and has no avionics bay; its AC-98 coupler is the same 4 inch by 8 inch tube, and the dual-deploy conversion uses that e-bay.
+An 8 inch coupler is 203 mm outside. The Apogee 98 mm e-bay (kit 10560) glues a stop ring 1/4 inch (6.4 mm) in from each end of an AC-98 coupler, and the bulkheads sit against those rings, so the clear sled length is about 7.5 inches (190 mm). The eye bolts are on the outside of the bulkheads. A 200 mm board would have filled that coupler with nothing left for the bulkheads. The real module bodies do not fit in 150 mm without stacking parts on top of each other, so the board is 185 mm. That leaves about 5 mm in the 190 mm clear length. This 185 mm figure is pending a measurement of the actual bay and was left unchanged until that measurement is in hand. The Zephyr kit itself (04997) is motor ejection and has no avionics bay; its AC-98 coupler is the same 4 inch by 8 inch tube, and the dual-deploy conversion uses that e-bay.
 
 LOC does not publish the center-to-center distance of the all-thread. The 4 inch bays run 1/4 inch rod the length of the bay. Measure the gap between the rods on the bay you actually have. The board is 40 mm wide so it can sit between them in a 98 mm tube. The hole pattern above is what the sled has to match.
 
@@ -164,12 +171,12 @@ Text is 1.0 mm high with a 0.15 mm stroke, which JLCPCB can print. Module names 
 
 | Code | Part | Value | Orientation |
 | --- | --- | --- | --- |
-| U1 | ESP32 DevKit, sockets JEL and JER | 30-pin USB-C | Antenna and pin 1 (EN) at the top edge. USB-C toward the middle. Rows 25.4 mm. |
+| U1 | ESP32 DevKit, sockets JEL and JER | 30-pin USB-C | Component side up. Antenna and pin 1 at y = 185. Left column is GPIO23 down to 3V3. Right column is EN down to VIN. Rows 25.4 mm. |
 | U2 | Adafruit RFM95W #3072 | 915 MHz LoRa | 9-pin header on the battery side of the module. U.FL at the right edge. |
-| U3 | Adafruit microSD #4682 | | Pin 1 (3V) toward the battery. |
+| U3 | Adafruit microSD #4682 | | Card slot faces x = 0. Pin 1 (3V) is the antenna end of the header. |
 | U4 | GY-521 MPU-6050 | | Pin 1 (+3.3 V) toward the battery. |
 | U5 | 6-pin BME280 | | Pin 1 (+3.3 V) toward the battery. |
-| U6 | GT-U7 | | Pin 1 (PPS) toward the battery, then TXD, RXD, GND, VCC. PPS is open. VCC is the armed battery. Silk says `GPS VCC = VBAT`. |
+| U6 | GT-U7 | | Pin 1 (PPS) toward the battery, then TXD, RXD, GND, VCC. PPS is open. VCC comes only from J9 pin 2. Silk says `VCC FROM J9`. |
 | U7 | Pololu S7V8F3 #2122 | 3.3 V | Pin row is SHDN, VIN, GND, VOUT from the antenna side toward the battery. Match the module. |
 | J1 BAT | JST PH | | Pin 1 is +. The plug leaves the battery edge. |
 | J_ARM | Arm header (J7) | | Pin 1, toward the battery, is battery positive. |
@@ -184,7 +191,12 @@ Text is 1.0 mm high with a 0.15 mm stroke, which JLCPCB can print. Module names 
 | C2 | Electrolytic | 10 µF | Regulator output. `+` is the square pad. |
 | C3 | Electrolytic | 10 µF | 3.3 V, left of the LoRa module. |
 | C4 | Electrolytic | 10 µF | 3.3 V, in the USB-cable gap. Not under the DevKit. |
-| J8 | QMC5883P header | | Off-board module. Pin 1 is +3.3 V, then GND, SCL, SDA. |
+| J8 | QMC5883P #6388 | | Silk `MAG 6388`. Off-board. Pin 1 is VIN/3V3, then GND, SCL, SDA. Do not use 3Vo. |
+| J9 | GPS power | | Pin 1 armed battery, pin 2 GPS VCC, pin 3 DevKit VIN. One jumper. 1-2 flight, 2-3 USB bench. |
+| T1 T2 | DevKit zip ties | 3 mm | (34.8, 152) and (34.8, 160). |
+| T3 T4 | GPS zip ties | 3 mm | (33.8, 83.6) and (33.8, 90.4). |
+| T5 T6 | LoRa zip ties | 3 mm | (16.0, 124.8) and (23.2, 124.8), in the USB gap. |
+| T7 | Battery strain relief | 3 mm | (21.3, 7.0), beside J1. |
 
 ## Fabrication
 
@@ -203,5 +215,8 @@ These were checked against the vendor drawings and product pages, not against th
 - Measure the distance between the two header rows. This board is 25.4 mm. A 0.9 inch (22.86 mm) DevKit will not fit, and there is no second set of holes for it.
 - JST pin 1 is positive by the Adafruit and SparkFun convention. Beep the red wire to the + pad before you connect a battery.
 - Pololu pin order SHDN, VIN, GND, VOUT is from the product text and the isometric drawing, not from a dimensioned pin-name figure. Match the labels on the bottom of the module. Backwards, the regulator is destroyed.
-- This GT-U7 is the 5-pin board, PPS then TXD, RXD, GND, VCC, with pin 1 toward the battery. PPS is open on purpose. VCC is the armed cell, before the diode, because this module needs 3.6–5 V. Confirm the header still reads in that order.
-- The S7V8F3 does not disconnect its output while it is enabled. USB and the armed battery will both drive 3.3 V. The rule is simply never to do both.
+- This GT-U7 is the 5-pin board, PPS then TXD, RXD, GND, VCC, with pin 1 toward the battery. PPS is open on purpose. VCC comes only from J9. Flight jumper is pins 1-2 (armed cell, before the diode, because this module needs 3.6–5 V). Bench jumper is pins 2-3. Confirm the header still reads in that order, and confirm NMEA with the flight jumper.
+- Plug the DevKit in component side up, antenna at y = 185. 3V3 must meet the left socket's USB-end pin, and VIN must meet the right socket's USB-end pin. If 3V3 lands on VIN, the board and the module do not match.
+- The microSD slot should face the left edge, not the IMU. Pin 1 of that header is the antenna end.
+- The S7V8F3 does not disconnect its output while it is enabled. USB and the armed battery will both drive 3.3 V. The rule is simply never to do both. USB alone does power the 3.3 V parts through the DevKit. It does not power the GPS unless J9 pins 2-3 are jumpered.
+- The board is still 185 mm. Measure the bay before relying on that length.
