@@ -300,7 +300,7 @@ images/v1.0/                                 screenshots of the first revision (
 
 ## Status
 
-- **v1.1** is the current board design and is ready for fabrication.
+- **v1.1** is the current board design. The boards were ordered from JLCPCB in December 2026.
 - A NAR Level 1 flight test is still to come.
 - Firmware has not been written yet.
 - Revision 1.0 is the earlier commit `v1 (document transfer)`, with screenshots in [`images/v1.0/`](images/v1.0/).
