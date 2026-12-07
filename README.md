@@ -75,6 +75,10 @@ The board is designed in KiCad 10. Open `ATLaS.kicad_pro` to edit it.
 
 ## Pictures and the dry-fit print
 
+Top layout with the silkscreen labels:
+
+![ATLaS v1.1 top layout with silkscreen labels](docs/ATLaS-v1.1-board.png)
+
 | Top, flat view | Bottom, flat view |
 | --- | --- |
 | ![ATLaS v1.1 top layer plot](docs/ATLaS-v1.1-top-2d.png) | ![ATLaS v1.1 bottom layer plot](docs/ATLaS-v1.1-bottom-2d.png) |
